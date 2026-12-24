@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="de"><head><meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="theme-color" content="#173f5f">
+<title>Hauskosten</title>
+<style>
+:root {
+  --navy: #173f5f;
+  --blue: #20639b;
+  --orange: #f28e2b;
+  --green: #59a14f;
+  --ink: #1d2935;
+  --muted: #647482;
+  --line: #d9e1e7;
+  --surface: #ffffff;
+  --background: #f3f6f8;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--background); color: var(--ink); font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; }
+button, input, select, textarea { font: inherit; }
+.app-shell { width: min(100%, 680px); margin: 0 auto; padding: 20px 16px 44px; }
+.app-header { display: flex; justify-content: space-between; align-items: flex-start; padding: max(8px, env(safe-area-inset-top)) 4px 18px; }
+.eyebrow { margin: 0 0 3px; color: var(--orange); font-size: .78rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }
+h1 { margin: 0; color: var(--navy); font-size: clamp(1.65rem, 6vw, 2.2rem); line-height: 1.1; }
+.sync-badge { border-radius: 999px; background: #e3f2e0; color: #397634; font-size: .78rem; font-weight: 700; padding: 7px 11px; }
+.summary-card { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; overflow: hidden; margin-bottom: 18px; border-radius: 18px; background: var(--line); box-shadow: 0 3px 12px #173f5f12; }
+.summary-card div { background: var(--surface); padding: 18px; }
+.summary-card span { display: block; color: var(--muted); font-size: .82rem; }
+.summary-card strong { display: block; margin-top: 4px; color: var(--navy); font-size: 1.35rem; }
+.tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 4px; margin-bottom: 14px; padding: 4px; border-radius: 13px; background: #e3eaf0; }
+.tab { border: 0; border-radius: 10px; background: transparent; color: var(--muted); cursor: pointer; padding: 13px 8px; font-weight: 750; }
+.tab.active { background: var(--surface); color: var(--navy); box-shadow: 0 2px 7px #173f5f18; }
+.form-card { border-radius: 18px; background: var(--surface); padding: 18px; box-shadow: 0 3px 12px #173f5f12; }
+label { display: block; margin: 15px 0 7px; color: var(--navy); font-size: .9rem; font-weight: 750; }
+label:first-child { margin-top: 0; }
+input, select, textarea { width: 100%; border: 1px solid var(--line); border-radius: 11px; background: #fbfcfd; color: var(--ink); padding: 14px; outline: none; }
+input, select { min-height: 52px; }
+textarea { resize: vertical; }
+input:focus, select:focus, textarea:focus { border-color: var(--blue); box-shadow: 0 0 0 3px #20639b22; }
+.optional { color: var(--muted); font-size: .77rem; font-weight: 500; }
+.upload-label { display: flex; align-items: center; gap: 12px; margin-top: 18px; border: 2px dashed #a9c1d3; border-radius: 13px; background: #f4f9fc; cursor: pointer; padding: 15px; }
+.upload-label small { display: block; margin-top: 3px; color: var(--muted); font-weight: 500; }
+.upload-icon { font-size: 1.7rem; }
+.file-input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.file-name { margin: 7px 2px 0; color: var(--muted); font-size: .82rem; overflow-wrap: anywhere; }
+.primary-button, .secondary-button { width: 100%; min-height: 54px; border: 0; border-radius: 13px; cursor: pointer; font-weight: 800; }
+.primary-button { margin-top: 14px; background: var(--orange); color: #fff; box-shadow: 0 4px 10px #f28e2b44; }
+.secondary-button { background: var(--blue); color: #fff; }
+.primary-button:active, .secondary-button:active { transform: translateY(1px); }
+.form-hint { margin: 12px 4px; color: var(--muted); font-size: .78rem; line-height: 1.4; text-align: center; }
+.list-actions { display: grid; gap: 10px; margin-bottom: 14px; }
+.text-button { border: 0; background: transparent; color: #a34343; cursor: pointer; font-size: .85rem; padding: 8px; }
+.expense-list { display: grid; gap: 10px; }
+.empty-state { border-radius: 16px; background: var(--surface); color: var(--muted); padding: 30px 20px; text-align: center; }
+.expense-item { border-left: 5px solid var(--blue); border-radius: 14px; background: var(--surface); padding: 14px 15px; box-shadow: 0 2px 8px #173f5f10; }
+.expense-top { display: flex; justify-content: space-between; gap: 12px; }
+.expense-merchant { color: var(--navy); font-weight: 800; }
+.expense-amount { color: var(--navy); font-weight: 850; white-space: nowrap; }
+.expense-meta { margin-top: 5px; color: var(--muted); font-size: .82rem; }
+.expense-note { margin-top: 8px; font-size: .9rem; }
+.toast { position: fixed; right: 16px; bottom: 18px; left: 16px; z-index: 4; transform: translateY(140%); border-radius: 12px; background: var(--navy); color: #fff; padding: 14px 16px; text-align: center; transition: transform .2s ease; }
+.toast.show { transform: translateY(0); }
+[hidden] { display: none !important; }
+@media (min-width: 640px) { .app-shell { padding-top: 36px; } .list-actions { grid-template-columns: 1fr auto; align-items: center; } .secondary-button { width: auto; padding: 0 18px; } }
+.check { display: flex; align-items: center; gap: 8px; font-weight: 500; }
+.check input { width: 22px; min-height: 22px; }
+.primary-button:disabled { opacity: .6; }
+summary { font-weight: 800; color: var(--navy); }
+details, #filter { margin-bottom: 14px; }
+.file-input { position: static; width: 100%; height: auto; opacity: 1; }
+a.primary-button { display: block; text-align: center; text-decoration: none; margin-bottom: 14px; }
+#excel[hidden] { display: none; }
+</style></head><body>
+<main class="app-shell">
+  <header class="app-header"><h1>Hauskosten</h1><span class="sync-badge" id="badge">…</span></header>
+  <section id="setup" class="form-card" hidden>
+    <label for="clientId">Anwendungs-ID (Client) aus Microsoft Entra</label><input id="clientId">
+    <button class="primary-button" id="login">Bei Microsoft anmelden</button>
+  </section>
+  <div id="app" hidden>
+    <p class="file-name" id="stand"></p>
+    <section class="summary-card">
+      <div><span>Gesamtkosten</span><strong id="total">–</strong></div>
+      <div><span id="filterLabel">Einträge</span><strong id="count">–</strong></div>
+    </section>
+    <select id="filter" aria-label="Kategorie"></select>
+    <details class="form-card"><summary>Neue Ausgabe</summary>
+      <form id="form">
+        <label>Datum<input name="date" type="date" required></label>
+        <label>Händler / Handwerker<input name="merchant" required></label>
+        <label>Kategorie<select name="category" id="category" required></select></label>
+        <label>Betrag in Euro<input name="amount" inputmode="decimal" required></label>
+        <label class="check"><input name="refund" type="checkbox">Gutschrift</label>
+        <label>Belegtyp<select name="receiptType" id="receiptType" required></select></label>
+        <label>Zahlungsart<select name="payment" id="payment"></select></label>
+        <label>Beschreibung<textarea name="description" rows="2"></textarea></label>
+        <label>Beleg (Foto oder PDF)<input class="file-input" id="file" type="file" accept="image/*,.pdf"></label>
+        <button class="primary-button" id="save">Ausgabe speichern</button>
+      </form>
+    </details>
+    <a class="primary-button" id="excel" target="_blank" rel="noopener">Excel öffnen</a>
+    <details class="form-card"><summary>Excel-Link einrichten</summary>
+      <label>Pfad oder Adresse der Excel in OneDrive<input id="excelUrl" type="url" placeholder="https://…"></label>
+    </details>
+    <div class="expense-list" id="list"></div>
+  </div>
+</main>
+<div id="toast" class="toast" role="status"></div>
+<script>
+const $ = id => document.getElementById(id);
+const store = { get: k => JSON.parse(localStorage.getItem(k) || 'null'), set: (k, v) => localStorage.setItem(k, JSON.stringify(v)) };
+const AUTH = 'https://login.microsoftonline.com/consumers/oauth2/v2.0/';
+const ROOT = 'https://graph.microsoft.com/v1.0/me/drive/special/approot';
+const SCOPE = 'Files.ReadWrite.AppFolder offline_access';
+const REDIRECT = location.origin + location.pathname;
+const euro = v => v.toLocaleString('de-DE', { style: 'currency', currency: 'EUR' });
+const b64 = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+const random = () => b64(crypto.getRandomValues(new Uint8Array(32)));
+const today = () => new Date().toLocaleDateString('sv-SE');
+let entryId = random();
+
+function toast(text) {
+  $('toast').textContent = text; $('toast').classList.add('show');
+  clearTimeout(toast.t); toast.t = setTimeout(() => $('toast').classList.remove('show'), 4500);
+}
+function showLogin() { $('setup').hidden = false; $('clientId').value = store.get('clientId') || ''; $('badge').textContent = 'Abgemeldet'; }
+
+async function login() {
+  const id = $('clientId').value.trim();
+  if (!id) return toast('Bitte die Anwendungs-ID eintragen.');
+  const verifier = random(), state = random();
+  store.set('clientId', id); store.set('pkce', { verifier, state });
+  const challenge = b64(new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(verifier))));
+  location.href = AUTH + 'authorize?' + new URLSearchParams({ client_id: id, response_type: 'code', redirect_uri: REDIRECT, scope: SCOPE, state, code_challenge: challenge, code_challenge_method: 'S256' });
+}
+async function requestToken(extra) {
+  const res = await fetch(AUTH + 'token', { method: 'POST', body: new URLSearchParams({ client_id: store.get('clientId'), scope: SCOPE, ...extra }) });
+  if (!res.ok) { localStorage.removeItem('token'); showLogin(); throw new Error('Bitte neu anmelden.'); }
+  const t = await res.json();
+  store.set('token', { access: t.access_token, refresh: t.refresh_token, until: Date.now() + (t.expires_in - 60) * 1000 });
+}
+async function graph(path, options = {}) {
+  let t = store.get('token');
+  if (!t) { showLogin(); throw new Error('Bitte anmelden.'); }
+  if (Date.now() > t.until) { await requestToken({ grant_type: 'refresh_token', refresh_token: t.refresh }); t = store.get('token'); }
+  return fetch(ROOT + path, { ...options, headers: { ...options.headers, Authorization: 'Bearer ' + t.access } });
+}
+
+function options(id, values, first) {
+  const s = $(id), old = s.value;
+  s.replaceChildren(new Option(first, ''), ...values.map(v => new Option(v, v)));
+  s.value = values.includes(old) ? old : '';
+}
+function render() {
+  const data = store.get('stand'), pending = store.get('pending') || [];
+  if (data) {
+    options('category', data.categories, 'Kategorie wählen'); options('filter', data.categories, 'Alle Kategorien');
+    options('receiptType', data.receiptTypes, 'Belegtyp wählen'); options('payment', data.payments, 'Zahlungsart');
+  }
+  $('stand').textContent = data ? `Excel-Stand: ${new Date(data.stand).toLocaleString('de-DE')}` : 'Noch kein Stand: einmal START.bat am Laptop laufen lassen.';
+  const filter = $('filter').value;
+  const items = [...pending.map(p => ({ ...p, waiting: true })), ...(data?.expenses || [])]
+    .filter(e => !filter || e.category === filter).sort((a, b) => b.date.localeCompare(a.date));
+  $('total').textContent = euro(items.reduce((s, e) => s + e.amount, 0));
+  $('count').textContent = items.length;
+  $('list').replaceChildren(...items.map(e => {
+    const card = document.createElement('article'); card.className = 'expense-item';
+    for (const [cls, text] of [['expense-merchant', e.merchant], ['expense-amount', euro(e.amount)],
+      ['expense-meta', `${e.date.split('-').reverse().join('.')}, ${e.category}${e.waiting ? ' (wartet auf Laptop)' : ''}`]]) {
+      const d = document.createElement('div'); d.className = cls; d.textContent = text; card.append(d);
+    }
+    return card;
+  }));
+}
+async function refresh() {
+  render();
+  try {
+    await graph('');
+    const item = await graph(':/stand.json');
+    if (item.ok) store.set('stand', await (await fetch((await item.json())['@microsoft.graph.downloadUrl'])).json());
+    const inbox = await graph(':/Eingang:/children?$select=name&$top=200');
+    if (inbox.ok || inbox.status === 404) {
+      const names = inbox.ok ? (await inbox.json()).value.map(f => f.name) : [];
+      store.set('pending', (store.get('pending') || []).filter(p => names.includes(p.id + '.json')));
+    }
+    $('badge').textContent = 'Online'; render();
+  } catch (error) { $('badge').textContent = 'Offline'; toast(error.message); }
+}
+function parseAmount(text) {
+  let s = text.replace(/[€\s]/g, '');
+  if (s.includes(',')) s = s.replace(/\./g, '').replace(',', '.');
+  else if (/^\d{1,3}(\.\d{3})+$/.test(s)) s = s.replace(/\./g, '');
+  return /^-?\d+(\.\d{1,2})?$/.test(s) ? Number(s) : null;
+}
+const readFile = f => new Promise((ok, fail) => { const r = new FileReader(); r.onload = () => ok({ name: f.name, data: r.result.split(',')[1] }); r.onerror = fail; r.readAsDataURL(f); });
+
+$('form').addEventListener('submit', async event => {
+  event.preventDefault();
+  const body = { ...Object.fromEntries(new FormData(event.target)), id: entryId };
+  let amount = parseAmount(body.amount);
+  if (amount === null) return toast('Betrag nicht lesbar. Beispiel: 1.234,56');
+  if (body.refund) amount = -Math.abs(amount);
+  $('save').disabled = true;
+  try {
+    const file = $('file').files[0];
+    if (file) body.file = await readFile(file);
+    const res = await graph(`:/Eingang/${entryId}.json:/content`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+    if (!res.ok) throw new Error('OneDrive hat nicht gespeichert (' + res.status + ').');
+    store.set('pending', [...(store.get('pending') || []), { id: entryId, date: body.date, merchant: body.merchant, category: body.category, amount }]);
+    entryId = random(); event.target.reset(); event.target.date.value = today();
+    toast('In OneDrive gespeichert. Der Laptop trägt es später ein.'); render();
+  } catch (error) { toast(error.message); } finally { $('save').disabled = false; }
+});
+$('login').addEventListener('click', login);
+function showExcel() {
+  const url = store.get('excelUrl') || '';
+  // Ein direkter Dateipfad (.xlsx) startet die Excel-App, jede andere Adresse bleibt ein Weblink
+  const file = url.split('?')[0], direct = /\.xlsx$/i.test(file);
+  $('excel').hidden = !url; $('excelUrl').value = url;
+  $('excel').href = direct ? 'ms-excel:ofe|u|' + new URL(file).href : url;
+  $('excel').target = direct ? '_self' : '_blank';
+}
+$('excelUrl').addEventListener('change', e => {
+  const url = e.target.value.trim();
+  if (url && !url.startsWith('https://')) return toast('Die Adresse muss mit https:// beginnen.');
+  store.set('excelUrl', url); showExcel(); toast('Link gespeichert.');
+});
+showExcel();
+$('filter').addEventListener('change', render);
+
+(async () => {
+  $('form').date.value = today();
+  const q = new URLSearchParams(location.search), pkce = store.get('pkce');
+  if (q.has('code') && q.get('state') === pkce?.state) {
+    history.replaceState(null, '', REDIRECT);
+    try { await requestToken({ grant_type: 'authorization_code', code: q.get('code'), redirect_uri: REDIRECT, code_verifier: pkce.verifier }); } catch (e) { return toast(e.message); }
+  }
+  if (!store.get('token')) return showLogin();
+  $('app').hidden = false; refresh();
+})();
+</script></body></html>
